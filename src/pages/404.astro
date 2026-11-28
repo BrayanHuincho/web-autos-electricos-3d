@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Fuera de ruta" description="Esta página no existe." footer={false}>
+  <section class="nf wrap">
+    <p class="mono dim">Error 404 · fuera de ruta</p>
+    <h1>0 km<br /><span class="dim">de autonomía aquí.</span></h1>
+    <div><a class="btn btn--copper" href="/">Volver al inicio <span class="arr">→</span></a> <a class="btn" href="/carga">Buscar un cargador</a></div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 100vh; display: grid; align-content: center; gap: 30px; }
+  .nf h1 { font-size: clamp(56px, 10vw, 180px); letter-spacing: -.05em; }
+  .nf div { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>

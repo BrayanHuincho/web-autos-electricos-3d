@@ -1,0 +1,393 @@
+---
+import Base from '../layouts/Base.astro';
+import { trims, paints, trips, chargers } from '../config/brand';
+const top = trims[1];
+const trip = trips[0];
+const profile: [number, number][] = [[0, 80], [32, 70], [150, 60], [300, 410], [450, 520], [560, 3500], [640, 4300], [760, 3200], [870, 2378], [960, 3900], [1040, 3700], [1105, 3399]];
+const W = 1000, H = 260, maxAlt = 4500;
+const pts = profile.map(([km, a]) => [(km / trip.km) * W, H - (a / maxAlt) * H] as const);
+const path = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+const stops = trip.stops.map((id) => chargers.find((c) => c.id === id)!);
+const stopKm: Record<string, number> = { pch: 32, ica: 300, naz: 450, aba: 870, cus: 1105 };
+---
+<Base description="ANDES Uno: auto 100 % eléctrico. 620 km de autonomía, 0 a 100 en 4,1 s y carga del 10 al 80 % en 18 minutos. Reserva el tuyo.">
+  <section class="film" id="film">
+    <div class="film__stage">
+      <canvas id="car3d" aria-label="ANDES Uno en 3D" role="img"></canvas>
+      <div class="film__vignette" aria-hidden="true"></div>
+
+      <div class="ch ch--0" data-ch="0">
+        <p class="ch__kick mono"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M1 15 11 3l6 7 4-5 18 10" /></svg>ANDES Uno · Reservas abiertas<svg class="bolt" viewBox="0 0 12 16" aria-hidden="true"><path d="M7 0 0 9h5l-1 7 7-9H6z" /></svg></p>
+        <h1 class="hero__title"><span>Sube.</span><span class="dim">Sin ruido.</span></h1>
+        <p class="hero__what">El primer <b>auto 100 % eléctrico</b> diseñado para el Perú.</p>
+        <div class="hero__foot">
+          <div class="hero__price"><span class="mono dim">Desde</span><b>S/ 159,900</b><span class="mono dim">Color: <em id="paintName">Cobre Andino</em></span></div>
+          <div class="hero__cta">
+            <a class="cta-main" href="/uno#config"><span class="cta-main__top">Diseña y reserva el tuyo</span><span class="cta-main__price">S/ 500 <small>reembolsables</small></span><i aria-hidden="true">→</i></a>
+            <a class="cta-ghost" href="/carga">Ver dónde cargar</a>
+          </div>
+        </div>
+        <span class="scrollcue mono dim">Desliza <i></i></span>
+      </div>
+
+      <div class="ch ch--1" data-ch="1"><div class="card">
+        <p class="mono dim">01 · Autonomía</p><h2 class="ch__h">Kilómetros con una sola carga</h2>
+        <p class="big"><b>{top.rangeKm}</b><small>km</small></p>
+        <p class="ch__txt">De Lima a Ica y de vuelta, con batería de sobra. Probado a 4 800 m en el abra de Ticlio.</p>
+      </div></div>
+
+      <div class="ch ch--2" data-ch="2"><div class="card">
+        <p class="mono dim">02 · Aceleración</p><h2 class="ch__h">De 0 a 100 km/h</h2>
+        <p class="big"><b>{trims[2].accel.toString().replace('.', ',')}</b><small>s · 0–100</small></p>
+        <p class="ch__txt">Tres motores, {trims[2].hp} caballos y ni un sonido. Versión Cumbre.</p>
+      </div></div>
+
+      <div class="ch ch--3" data-ch="3"><div class="card">
+        <p class="mono glacier">03 · Batería</p><h2 class="ch__h">Así se ve por dentro</h2>
+        <p class="big"><b>{top.kwh}</b><small>kWh</small></p>
+        <p class="ch__txt">Celdas en el piso del auto: centro de gravedad bajo y cabina más grande. Del 10 al 80 % en <span class="glacier">18 minutos</span>.</p>
+      </div></div>
+
+      <div class="ch ch--4" data-ch="4"><div class="card">
+        <p class="mono dim">04 · Silencio</p><h2 class="ch__h">Un motor que no suena</h2>
+        <p class="big big--txt">0 dB<small>de motor</small></p>
+        <p class="ch__txt">Escucha el viento. Escucha a quien va a tu lado.</p>
+      </div></div>
+
+      <ol class="film__nav" aria-hidden="true">{['Uno', 'Autonomía', 'Aceleración', 'Batería', 'Silencio'].map((n, i) => <li data-dot={i}><span class="mono">{n}</span></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="specs light">
+    <div class="wrap">
+      <p class="mono dim">Además</p>
+      <h2 data-split>Lo que no se ve<br />en la ficha técnica.</h2>
+      <div class="specs__list">
+        <article class="spec">
+          <figure class="spec__img"><img src="/img/rear.webp" alt="ANDES Uno" loading="lazy" width="1400" height="880" /></figure>
+          <div class="spec__txt" data-reveal><span class="mono dim">01 · Garantía</span><p class="spec__num"><b>8</b><small>años</small></p><p class="dim">Para la batería y los motores, sin límite de kilómetros.</p></div>
+        </article>
+        <article class="spec spec--rev">
+          <figure class="spec__img"><img src="/img/wheel.webp" alt="ANDES Uno" loading="lazy" width="1400" height="880" /></figure>
+          <div class="spec__txt" data-reveal><span class="mono dim">02 · Carga en casa</span><p class="spec__num"><b>11</b><small>kW</small></p><p class="dim">Wallbox incluido e instalado: cargas mientras duermes.</p></div>
+        </article>
+        <article class="spec">
+          <figure class="spec__img"><img src="/img/front.webp" alt="ANDES Uno" loading="lazy" width="1400" height="880" /></figure>
+          <div class="spec__txt" data-reveal><span class="mono dim">03 · Actualizaciones</span><p class="spec__num"><b>∞</b><small>remotas</small></p><p class="dim">El auto mejora solo: nuevas funciones por internet, sin ir al taller.</p></div>
+        </article>
+        <article class="spec spec--rev">
+          <figure class="spec__img"><img src="/img/glaciar.webp" alt="ANDES Uno" loading="lazy" width="1400" height="880" /></figure>
+          <div class="spec__txt" data-reveal><span class="mono dim">04 · Mantenimiento</span><p class="spec__num"><b>70</b><small>% menos</small></p><p class="dim">Sin aceite, sin filtros, sin embrague. Solo frenos y llantas.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="route" id="route">
+    <div class="route__pin">
+      <div class="wrap route__head">
+        <div>
+          <p class="mono dim">Prueba real · {trip.label}</p>
+          <h2>{trip.km.toLocaleString('es-PE')} km.<br /><span class="dim">{trip.climb.toLocaleString('es-PE')} m de subida.</span></h2>
+        </div>
+        <div class="gauge gauge--card">
+          <span class="mono dim">Batería</span>
+          <b id="bat">100</b><small>%</small>
+          <span class="gauge__bar"><i id="batBar"></i></span>
+          <span class="mono dim" id="batKm">km 0 · Lima</span>
+        </div>
+      </div>
+      <div class="wrap route__chart">
+        <svg viewBox={`0 -20 ${W} ${H + 60}`} preserveAspectRatio="none" aria-label="Perfil de altitud de Lima a Cusco">
+          <defs><linearGradient id="fillg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9ed8e6" stop-opacity=".22" /><stop offset="1" stop-color="#9ed8e6" stop-opacity="0" /></linearGradient></defs>
+          {[1000, 2000, 3000, 4000].map((a) => <g><line x1="0" x2={W} y1={H - (a / maxAlt) * H} y2={H - (a / maxAlt) * H} class="grid" /><text x="4" y={H - (a / maxAlt) * H - 6} class="gl">{a.toLocaleString('es-PE')} m</text></g>)}
+          <path d={`${path} L${W},${H} L0,${H} Z`} class="area" id="routeArea" />
+          <path d={path} class="line" id="routeLine" />
+          {stops.map((s) => { const x = (stopKm[s.id] / trip.km) * W; return <g class="stop" data-km={stopKm[s.id]}><line x1={x} x2={x} y1="0" y2={H} /><circle cx={x} cy={H + 18} r="5" /><text x={x} y={H + 40} text-anchor="middle">{s.city}</text></g>; })}
+          <circle id="routeCar" r="6" cx="0" cy={pts[0][1]} class="car" />
+        </svg>
+      </div>
+      <ol class="wrap legs">{stops.map((s) => <li data-km={stopKm[s.id]}><span class="mono dim">km {stopKm[s.id]}</span><b>{s.city}</b><span class="dim">{s.alt.toLocaleString('es-PE')} m · {s.kw} kW</span></li>)}</ol>
+      <p class="wrap route__note dim">Cargas rápidas en el camino · {trip.hours.toString().replace('.', ',')} h de viaje · sin ansiedad.</p>
+    </div>
+  </section>
+
+  <section class="paints light">
+    <div class="wrap">
+      <header class="paints__head"><h2 data-split>Cinco colores.<br />Cinco paisajes.</h2><a class="btn" href="/uno#config">Configura el tuyo <span class="arr">→</span></a></header>
+      <ul class="paints__list">
+        {paints.map((p, i) => (
+          <li data-reveal={i * 0.06}><a href={`/uno?color=${p.id}#config`} data-cursor="Ver">
+            <span class="sw" style={`--c:${p.hex}`}></span>
+            <span class="paints__name">{p.name}</span>
+            <span class="dim">{p.hint}</span>
+            <span class="mono">{p.price ? `+S/ ${p.price.toLocaleString('es-PE')}` : 'Incluido'}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="close wrap">
+    <div class="close__card">
+      <img src="/img/glaciar.webp" alt="ANDES Uno en Azul Glaciar" loading="lazy" width="1400" height="880" />
+      <div class="close__txt">
+        <p class="mono">Reservas abiertas · Primeras entregas julio 2027</p>
+        <h2 data-split>Sé de los primeros<br />en subir.</h2>
+        <ol class="close__steps">
+          <li><b>1</b>Configura tu Uno</li><li><b>2</b>Reserva con S/ 500</li><li><b>3</b>Te lo entregamos en tu casa</li>
+        </ol>
+        <div class="close__cta">
+          <a class="cta-main" href="/uno#config"><span class="cta-main__top">Configurar y reservar</span><span class="cta-main__price">S/ 500 <small>reembolsables</small></span><i aria-hidden="true">→</i></a>
+          <a class="cta-ghost" href="/carga">Ver la red de carga</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .film { position: relative; height: 640vh; }
+  .film__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+  .film__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .film__vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(11,13,16,.85) 100%); }
+  .ch { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
+  .ch a { pointer-events: auto; }
+  .ch--0 { opacity: 1; display: grid; grid-template-rows: auto auto 1fr auto; padding: calc(var(--nav-h) + 24px) 32px 34px; }
+  .ch__kick { text-align: center; }
+  .ch__kick { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--salt); opacity: .8; }
+  .ch__kick svg { width: 34px; height: 14px; fill: none; stroke: var(--copper); stroke-width: 1.6; }
+  .ch__kick .bolt { width: 11px; fill: var(--glacier); stroke: none; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .hero__title { align-self: start; margin-top: 1vh; display: flex; gap: .28em; justify-content: center; flex-wrap: wrap; text-align: center; font-size: clamp(44px, min(7.4vw, 12vh), 132px); line-height: .95; letter-spacing: -.05em; }
+  .hero__title span { display: block; }
+  .hero__what { justify-self: center; align-self: start; margin-top: 18px; max-width: 48ch; text-align: center; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; color: var(--salt); opacity: .9; }
+  .hero__what b { color: var(--salt); font-weight: 500; }
+  .hero__price { display: grid; gap: 2px; }
+  .hero__price b { font-family: var(--display); font-weight: 300; font-size: 28px; }
+  .hero__price em { font-style: normal; color: var(--salt); }
+  .hero__foot { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+  .hero__facts { display: flex; gap: 10px; }
+  .hero__facts li { display: grid; padding: 14px 18px; border: 1px solid var(--line); background: rgba(11,13,16,.6); backdrop-filter: blur(10px); }
+  .hero__facts b { font-family: var(--display); font-weight: 300; font-size: 30px; line-height: 1; }
+  .hero__facts span { font-size: 12.5px; color: var(--salt); opacity: .75; }
+  .hero__cta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .cta-main { position: relative; display: grid; gap: 2px; padding: 16px 70px 16px 24px; background: var(--copper); color: #fff; box-shadow: 0 0 0 0 rgba(200,116,58,.6); animation: pulse 2.6s ease-out infinite; transition: background .3s, transform .3s var(--ease); }
+  .cta-main:hover { background: var(--copper-2); transform: translateY(-2px); }
+  .cta-main__top { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  .cta-main__price { font-family: var(--display); font-size: 26px; line-height: 1.1; }
+  .cta-main__price small { font-family: var(--sans); font-size: 12px; opacity: .75; }
+  .cta-main i { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 26px; transition: transform .4s var(--ease); }
+  .cta-main:hover i { transform: translate(6px, -50%); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(200,116,58,.55); } 70% { box-shadow: 0 0 0 18px rgba(200,116,58,0); } 100% { box-shadow: 0 0 0 0 rgba(200,116,58,0); } }
+  .cta-ghost { padding: 14px 4px; border-bottom: 1px solid var(--salt); font-size: 15px; }
+  .cta-ghost:hover { color: var(--copper); border-color: var(--copper); }
+  .scrollcue { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; }
+  .scrollcue i { width: 1px; height: 40px; background: linear-gradient(var(--salt), transparent); animation: cue 2s var(--ease) infinite; transform-origin: top; }
+  @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  .ch--1, .ch--2, .ch--3, .ch--4 { display: grid; align-content: end; gap: 14px; padding: 0 max(32px, calc((100vw - 1360px) / 2)) 8vh; }
+  .ch--2, .ch--4 { justify-items: end; text-align: right; }
+  .big { display: flex; align-items: baseline; gap: 14px; font-family: var(--display); font-weight: 300; font-size: clamp(90px, 15vw, 260px); line-height: .82; letter-spacing: -.06em; }
+  .big small { font-size: .18em; letter-spacing: 0; color: var(--stone); }
+  .big--txt { font-size: clamp(80px, 12vw, 200px); }
+  .ch__h { font-size: clamp(20px, 1.8vw, 28px); letter-spacing: -.01em; }
+  .ch__txt { max-width: 38ch; color: var(--salt); opacity: .82; font-size: 18px; line-height: 1.5; }
+  .card { display: grid; gap: 12px; max-width: 520px; padding: 28px 30px; background: rgba(11,13,16,.72); backdrop-filter: blur(18px) saturate(1.3); border: 1px solid var(--line); border-left: 2px solid var(--copper); }
+  .ch--3 .card { border-left-color: var(--glacier); }
+  .ch--2 .card, .ch--4 .card { text-align: left; justify-items: start; }
+  .card .big { font-size: clamp(72px, 9vw, 150px); color: var(--salt); }
+  .card .big small { color: var(--salt); opacity: .6; }
+  .card .ch__txt { max-width: 40ch; }
+  .film__nav { position: absolute; z-index: 3; right: 32px; top: 50%; transform: translateY(-50%); display: grid; gap: 14px; }
+  .film__nav li { display: flex; align-items: center; justify-content: flex-end; gap: 12px; color: var(--stone); transition: color .4s; }
+  .film__nav li::after { content: ''; width: 18px; height: 1px; background: currentColor; transition: width .6s var(--ease); }
+  .film__nav li span { opacity: 0; transform: translateX(6px); transition: opacity .4s, transform .6s var(--ease); font-size: 10px; }
+  .film__nav li.on { color: var(--salt); }
+  .film__nav li.on::after { width: 36px; }
+  .film__nav li.on span { opacity: 1; transform: none; }
+
+  .specs { padding: 160px 0; }
+  .specs h2 { font-size: clamp(40px, 5.6vw, 96px); letter-spacing: -.04em; margin-top: 14px; }
+  .specs__list { display: grid; gap: 22px; margin-top: 100px; }
+  .spec { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 0; background: var(--night); color: var(--salt); overflow: hidden; }
+  .spec--rev { grid-template-columns: 1fr 1.25fr; }
+  .spec--rev .spec__img { order: 2; }
+  .spec__img { overflow: hidden; height: 100%; }
+  .spec__img img { width: 100%; height: 100%; min-height: 380px; object-fit: cover; transition: transform 1.4s var(--ease); }
+  .spec:hover .spec__img img { transform: scale(1.05); }
+  .spec__txt { display: grid; gap: 14px; padding: clamp(28px, 4vw, 64px); }
+  .spec__txt .dim { color: var(--stone) !important; font-size: 17px; max-width: 36ch; }
+  .spec__num { display: flex; align-items: baseline; gap: 12px; }
+  .spec__num b { font-family: var(--display); font-weight: 300; font-size: clamp(80px, 9vw, 150px); line-height: .85; letter-spacing: -.05em; }
+  .spec__num small { font-family: var(--display); font-weight: 300; font-size: 28px; color: var(--copper); }
+
+  .route { position: relative; height: 320vh; }
+  .route__pin { position: sticky; top: 0; height: 100vh; height: 100dvh; display: grid; align-content: center; gap: 36px; }
+  .route__head { display: flex; justify-content: space-between; align-items: end; gap: 30px; flex-wrap: wrap; }
+  .route h2 { font-size: clamp(36px, 4.6vw, 76px); letter-spacing: -.04em; }
+  .route__chart { padding: 20px 0; border-block: 1px solid var(--line); background: linear-gradient(180deg, transparent, rgba(158,216,230,.03)); }
+  .gauge--card { padding: 22px 26px; border: 1px solid var(--line); background: var(--night-2); }
+  .gauge { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 4px 6px; justify-items: start; }
+  .gauge > .mono:first-child { grid-column: 1 / -1; }
+  .gauge b { font-family: var(--display); font-weight: 300; font-size: 88px; line-height: .9; letter-spacing: -.05em; color: var(--glacier); font-variant-numeric: tabular-nums; }
+  .gauge small { font-size: 20px; color: var(--stone); }
+  .gauge__bar { grid-column: 1 / -1; width: 220px; height: 3px; background: var(--line); }
+  .gauge__bar i { display: block; height: 100%; background: var(--glacier); transform-origin: left; }
+  .gauge #batKm { grid-column: 1 / -1; }
+  .route__chart svg { width: 100%; height: clamp(220px, 40vh, 420px); overflow: visible; }
+  .grid { stroke: var(--line); stroke-dasharray: 2 6; }
+  .gl { fill: var(--stone); font: 11px var(--mono); }
+  .area { fill: url(#fillg); clip-path: inset(0 100% 0 0); }
+  .line { fill: none; stroke: var(--glacier); stroke-width: 2.5; }
+  .stop line { stroke: var(--copper); stroke-dasharray: 3 5; opacity: .5; }
+  .stop circle { fill: var(--night); stroke: var(--copper); stroke-width: 2; }
+  .stop text { fill: var(--salt); font: 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .stop.hit circle { fill: var(--copper); }
+  .car { fill: var(--salt); filter: drop-shadow(0 0 8px var(--glacier)); }
+  .route__note { font-size: 15px; }
+  .legs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .legs li { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); transition: border-color .4s, background .4s; }
+  .legs b { font-family: var(--display); font-weight: 300; font-size: 20px; }
+  .legs li.hit { border-color: var(--copper); background: rgba(200,116,58,.08); }
+  @media (max-width: 860px) { .legs { grid-template-columns: 1fr 1fr; } }
+
+  .paints { padding: 160px 0; }
+  .paints__head { display: flex; justify-content: space-between; align-items: end; gap: 30px; flex-wrap: wrap; margin-bottom: 60px; }
+  .paints h2 { font-size: clamp(40px, 5.4vw, 92px); letter-spacing: -.04em; }
+  .paints__list a { display: grid; grid-template-columns: 90px 1.1fr 2fr auto; gap: 30px; align-items: center; padding: 26px 0; border-top: 1px solid var(--line-d); transition: padding .6s var(--ease); }
+  .paints__list li:last-child a { border-bottom: 1px solid var(--line-d); }
+  .paints__list a:hover { padding-left: 20px; }
+  .sw { width: 90px; height: 44px; border-radius: 22px; background: radial-gradient(120% 140% at 30% 20%, color-mix(in srgb, var(--c) 60%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 70%, #000) 100%); transition: width .6s var(--ease); }
+  .paints__list a:hover .sw { width: 120px; }
+  .paints__name { font-family: var(--display); font-weight: 300; font-size: clamp(22px, 2.2vw, 34px); }
+
+  .close { padding: 160px 0 40px; }
+  .close__card { position: relative; display: grid; min-height: 640px; overflow: hidden; border: 1px solid var(--line); }
+  .close__card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .close__card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,13,16,.95) 0%, rgba(11,13,16,.75) 45%, rgba(11,13,16,0) 75%); }
+  .close__txt { position: relative; z-index: 1; display: grid; align-content: center; gap: 26px; padding: clamp(28px, 5vw, 80px); max-width: 640px; }
+  .close__txt h2 { font-size: clamp(40px, 5vw, 84px); letter-spacing: -.045em; }
+  .close__steps { display: grid; gap: 10px; }
+  .close__steps li { display: flex; align-items: center; gap: 14px; font-size: 17px; }
+  .close__steps b { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--copper); color: var(--copper); font-family: var(--mono); font-size: 12px; font-weight: 400; }
+  .close__cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  @media (max-width: 860px) {
+    .film { height: 520vh; }
+    .ch--0 { padding: calc(var(--nav-h) + 16px) 16px 28px; }
+    .hero__what { justify-self: center; align-self: start; margin-top: 18px; max-width: 48ch; text-align: center; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; color: var(--salt); opacity: .9; }
+  .hero__what b { color: var(--salt); font-weight: 500; }
+  .hero__foot { justify-content: center; text-align: center; padding-bottom: 8px; } .hero__price { display: none; } .cta-main { animation: none; } .cta-ghost { display: none; }
+  .hero__title { font-size: 44px; } .hero__what { font-size: 15px; margin-top: 10px; }
+  .card { padding: 16px 18px; gap: 6px; } .card .big { font-size: 60px; } .card .ch__txt { font-size: 14px; } .ch__h { font-size: 18px; }
+    .scrollcue, .film__nav { display: none; }
+    .ch--1, .ch--2, .ch--3, .ch--4 { padding: 0 16px 9vh; }
+    .spec, .spec--rev { grid-template-columns: 1fr; } .spec--rev .spec__img { order: 0; } .spec__img img { min-height: 240px; }
+    .paints__list a { grid-template-columns: 60px 1fr auto; gap: 16px; }
+    .paints__list a > .dim { display: none; }
+    .sw { width: 60px; height: 32px; }
+    .gauge b { font-size: 64px; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '../features/site';
+  import { createCar, type Shot } from '../scene/car';
+  import { paints } from '../config/brand';
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = innerWidth < 860;
+  const z = mobile ? 1.8 : 1;
+
+  const shots: Shot[] = [
+    { pos: [6.6 * z, 1.9, 6.9 * z], look: [0, 1.25, 0], fov: 28 },
+    { pos: [0, 1.1, 8.6 * z], look: [0, .55, 0], fov: 26 },
+    { pos: [4.4 * z, .45, 1.6 * z], look: [0, .5, 0], fov: 34 },
+    { pos: [2.6 * z, 6.8 * z, 3.4 * z], look: [0, .3, 0], fov: 32 },
+    { pos: [-6 * z, 1.3, -4.6 * z], look: [0, .6, 0], fov: 28 },
+  ];
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const sph = (p: Shot['pos']) => ({ az: Math.atan2(p[0], p[2]), r: Math.hypot(p[0], p[2]), h: p[1] });
+  const mix = (a: Shot, b: Shot, t: number): Shot => {
+    const A = sph(a.pos), B = sph(b.pos);
+    let d = B.az - A.az; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+    const az = A.az + d * t, r = Math.max(4.6 * z, lerp(A.r, B.r, t)), h = lerp(A.h, B.h, t) + Math.sin(t * Math.PI) * 1.2;
+    return { pos: [Math.sin(az) * r, h, Math.cos(az) * r], look: a.look.map((v, i) => lerp(v, b.look[i], t)) as Shot['look'], fov: lerp(a.fov ?? 30, b.fov ?? 30, t) };
+  };
+  const ease = (t: number) => t * t * (3 - 2 * t);
+
+  const chs = [...document.querySelectorAll<HTMLElement>('[data-ch]')];
+  const dots = [...document.querySelectorAll<HTMLElement>('[data-dot]')];
+
+  const car = await createCar(document.getElementById('car3d') as HTMLCanvasElement);
+  car.setShot({ pos: [9, 3, 10], look: [0, .5, 0], fov: 28 }, true);
+  const salar = paints[2]; car.setPaint(salar.hex, salar.metal, salar.rough, salar.cc);
+
+  const pre = ((window as any).__preMs ?? 0) / 1000;
+  gsap.timeline({ delay: pre })
+    .call(() => car.setShot(shots[0]))
+    .to(car.state, { lights: 1, duration: .15, repeat: 3, yoyo: true, ease: 'none' }, .6)
+    .to(car.state, { lights: 1, duration: .4 }, 1.3)
+    .to(car.state, { sweep: 1, duration: 1.5 }, 1.2)
+    .from('.ch--0 .hero__title span', { yPercent: 100, opacity: 0, stagger: .12, duration: 1.4, ease: 'expo.out' }, .3)
+    .from('.ch--0 .ch__kick, .ch--0 .hero__foot', { opacity: 0, y: 20, duration: 1, stagger: .1, ease: 'expo.out' }, .7);
+
+  let pi = 2, onHero = true;
+  setInterval(() => {
+    if (document.hidden) return;
+    pi = (pi + 1) % paints.length; const p = paints[pi];
+    car.setPaint(p.hex, p.metal, p.rough, p.cc);
+    const el = document.getElementById('paintName')!; el.textContent = p.name;
+  }, 3200);
+  const N = shots.length - 1;
+  ScrollTrigger.create({
+    trigger: '#film', start: 'top top', end: 'bottom bottom', scrub: true,
+    onUpdate: ({ progress }) => {
+      onHero = progress < .05;
+      const f = progress * N, i = Math.min(N - 1, Math.floor(f)), t = ease(Math.min(1, (f - i) * 1.35));
+      car.setShot(mix(shots[i], shots[i + 1], t));
+      const active = Math.round(f);
+      chs.forEach((c, k) => {
+        const d = Math.abs(f - k), o = Math.max(0, 1 - d * 2.4);
+        c.style.opacity = String(o); c.style.transform = `translateY(${(f < k ? 1 : -1) * (1 - o) * 40}px)`;
+      });
+      dots.forEach((d, k) => d.classList.toggle('on', k === active));
+      car.state.xray = Math.max(0, 1 - Math.abs(f - 3) * 2.2);
+      car.state.wheelSpin = Math.max(0, 1 - Math.abs(f - 2) * 1.6) * (reduced ? 0 : 1);
+      car.state.spin = (reduced ? 0 : progress * .5);
+    },
+  });
+
+  const line = document.getElementById('routeLine') as unknown as SVGPathElement;
+  const area = document.getElementById('routeArea')!;
+  const dot = document.getElementById('routeCar') as unknown as SVGCircleElement;
+  const stops = [...document.querySelectorAll<SVGGElement>('.stop')];
+  const stopKm = stops.map((s) => Number(s.dataset.km));
+  const total = 1105, range = 620;
+  const realRange = range * (1 - Math.min(.25, 3330 / 20000));
+  const batAt = (km: number) => {
+    let last = 0, bat = 100;
+    for (let k = 0; k < stopKm.length; k++) {
+      const s = stopKm[k]; if (km < s) break;
+      bat -= ((s - last) / realRange) * 100; last = s;
+      const next = stopKm[k + 1]; if (next) { const need = ((next - s) / realRange) * 100 + 15; if (need > bat) bat = Math.min(100, need); }
+    }
+    return Math.max(5, bat - ((km - last) / realRange) * 100);
+  };
+  ScrollTrigger.create({
+    trigger: '#route', start: 'top top', end: 'bottom bottom', scrub: true,
+    onUpdate: ({ progress }) => {
+      const p = Math.min(1, progress * 1.08);
+      const L = line.getTotalLength(), pt = line.getPointAtLength(L * p);
+      line.style.strokeDasharray = `${L}`; line.style.strokeDashoffset = String(L * (1 - p));
+      area.style.clipPath = `inset(0 ${100 - (pt.x / 1000) * 100}% 0 0)`;
+      dot.setAttribute('cx', String(pt.x)); dot.setAttribute('cy', String(pt.y));
+      const km = Math.round(p * total), b = Math.round(batAt(km));
+      document.getElementById('bat')!.textContent = String(b);
+      (document.getElementById('batBar') as HTMLElement).style.transform = `scaleX(${b / 100})`;
+      const near = stops.filter((s, k) => km >= stopKm[k]);
+      stops.forEach((s, k) => s.classList.toggle('hit', km >= stopKm[k]));
+      document.querySelectorAll<HTMLElement>('.legs li').forEach((li) => li.classList.toggle('hit', km >= Number(li.dataset.km)));
+      document.getElementById('batKm')!.textContent = `km ${km.toLocaleString('es-PE')} · ${near.length ? near[near.length - 1].querySelector('text')!.textContent : 'Lima'}`;
+    },
+  });
+</script>

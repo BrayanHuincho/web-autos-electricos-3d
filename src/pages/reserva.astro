@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import { brand } from '../config/brand';
+const studios = [
+  { id: 'lim', name: 'ANDES Studio Lima', place: 'Av. Santa Cruz 870, Miraflores' },
+  { id: 'aqp', name: 'ANDES Studio Arequipa', place: 'Av. Ejército 1010, Cayma' },
+  { id: 'home', name: 'Entrega a domicilio', place: 'Lima Metropolitana y Callao · sin costo' },
+];
+---
+<Base title="Reserva tu Uno" description="Reserva tu ANDES Uno por S/ 500 reembolsables. Primeras entregas en julio de 2027." footer={false}>
+  <section class="res">
+    <aside class="res__car">
+      <img class="res__img" id="rImg" src="/img/glaciar.webp" alt="" width="1400" height="880" />
+      <p class="mono dim">Tu configuración</p>
+      <h1 id="rName">ANDES Uno</h1>
+      <dl class="res__spec">
+        <div><dt class="mono dim">Color</dt><dd id="rColor"></dd></div>
+        <div><dt class="mono dim">Aros</dt><dd id="rWheel"></dd></div>
+        <div><dt class="mono dim">Interior</dt><dd id="rInt"></dd></div>
+        <div><dt class="mono dim">Autonomía</dt><dd id="rRange"></dd></div>
+      </dl>
+      <div class="res__price"><span class="mono dim">Precio del vehículo</span><strong id="rPrice"></strong></div>
+      <div class="res__today"><span class="mono">Pagas hoy</span><strong class="copper">S/ {brand.reserveFee}</strong><span class="dim">Reembolsable al 100 % hasta la entrega.</span></div>
+      <a class="mono dim res__edit" id="rEdit" href="/uno">← Cambiar configuración</a>
+    </aside>
+
+    <form class="res__form" id="res" novalidate>
+      <ol class="steps" aria-label="Pasos">
+        <li data-tab="1" class="on"><b>01</b>Tus datos</li>
+        <li data-tab="2"><b>02</b>Entrega</li>
+        <li data-tab="3"><b>03</b>Confirmar</li>
+      </ol>
+
+      <fieldset data-step="1">
+        <legend class="sr-only">Tus datos</legend>
+        <label class="f"><span class="mono dim">Nombre completo</span><input name="name" autocomplete="name" required /></label>
+        <label class="f"><span class="mono dim">Correo</span><input name="email" type="email" autocomplete="email" required /></label>
+        <label class="f"><span class="mono dim">Celular</span><input name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="9XX XXX XXX" required /></label>
+        <label class="f"><span class="mono dim">DNI</span><input name="dni" inputmode="numeric" maxlength="8" required /></label>
+      </fieldset>
+
+      <fieldset data-step="2" hidden>
+        <legend class="sr-only">Entrega</legend>
+        {studios.map((s, i) => <label class="st"><input type="radio" name="studio" value={s.id} checked={i === 0} /><span><b>{s.name}</b><em class="dim">{s.place}</em></span></label>)}
+        <label class="chk"><input type="checkbox" name="drive" /><span>Quiero agendar un test drive antes</span></label>
+      </fieldset>
+
+      <fieldset data-step="3" hidden>
+        <legend class="sr-only">Confirmar</legend>
+        <dl class="sumlist" id="rSum"></dl>
+        <label class="chk"><input type="checkbox" name="terms" required /><span>Acepto los términos de la reserva (reembolsable al 100 %).</span></label>
+      </fieldset>
+
+      <div class="res__nav">
+        <button type="button" class="btn" id="back">← Atrás</button>
+        <button type="button" class="btn btn--copper btn--big" id="next">Continuar <span class="arr">→</span></button>
+      </div>
+
+      <div class="done" id="done" hidden>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" /><path d="M24 41l11 11 21-24" /></svg>
+        <p class="mono dim">Reserva enviada</p>
+        <h2>Bienvenido a ANDES.</h2>
+        <p class="dim">Tu código es <b class="copper" id="code"></b>. Te escribimos por WhatsApp para coordinar el pago de S/ {brand.reserveFee} y tu fecha de entrega.</p>
+        <a class="btn" href="/">Volver al inicio</a>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .res { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(0, 1.3fr); min-height: 100vh; }
+  .res__car { position: sticky; top: 0; height: 100vh; display: grid; align-content: center; gap: 16px; padding: var(--nav-h) 48px 30px; background: var(--night-2); border-right: 1px solid var(--line); overflow: hidden; }
+  .res__img { width: calc(100% + 96px); max-width: none; margin: 0 -48px; aspect-ratio: 16 / 9; object-fit: contain; background: var(--night); }
+  .res__car h1 { position: relative; font-size: clamp(34px, 3vw, 52px); letter-spacing: -.03em; }
+  .res__spec { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 22px 0; border-block: 1px solid var(--line); }
+  .res__spec dd { margin-top: 4px; }
+  .res__price, .res__today { position: relative; display: grid; gap: 4px; }
+  .res__price strong { font-family: var(--display); font-weight: 300; font-size: 30px; }
+  .res__today { padding: 18px; border: 1px solid var(--copper); }
+  .res__today strong { font-family: var(--display); font-weight: 300; font-size: 44px; }
+  .res__edit { position: relative; }
+  .res__form { display: grid; align-content: start; gap: 34px; padding: calc(var(--nav-h) + 60px) clamp(24px, 6vw, 110px) 60px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .steps li { padding-bottom: 14px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--stone); transition: color .4s, border-color .4s; }
+  .steps li b { display: block; font-family: var(--display); font-weight: 300; font-size: 28px; letter-spacing: -.02em; margin-bottom: 6px; }
+  .steps li.on { color: var(--salt); border-color: var(--salt); }
+  .steps li.ok { border-color: var(--copper); }
+  fieldset { border: 0; display: grid; gap: 22px; animation: stepIn .7s var(--ease); }
+  @keyframes stepIn { from { opacity: 0; transform: translateX(24px); } }
+  .f { display: grid; gap: 8px; }
+  .f input { height: 54px; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: 20px; transition: border-color .3s; }
+  .f input:focus { outline: none; border-color: var(--salt); }
+  .f.bad input { border-color: var(--copper); }
+  .st { position: relative; }
+  .st input { position: absolute; opacity: 0; }
+  .st span { display: grid; gap: 4px; padding: 20px 22px; border: 1px solid var(--line); cursor: pointer; transition: border-color .3s, background .3s; }
+  .st b { font-weight: 500; font-size: 18px; }
+  .st em { font-style: normal; }
+  .st input:checked + span { border-color: var(--salt); background: rgba(242,240,235,.04); }
+  .chk { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: var(--copper); }
+  .sumlist { display: grid; }
+  .sumlist :global(div) { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .sumlist :global(dt) { color: var(--stone); }
+  .res__nav { display: flex; justify-content: space-between; gap: 10px; }
+  .btn--big { height: 60px; padding: 0 32px; font-size: 13px; }
+  .done { display: grid; justify-items: start; gap: 18px; animation: stepIn .9s var(--ease); }
+  .done svg { width: 80px; fill: none; stroke: var(--copper); stroke-width: 2; }
+  .done path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw 1s .3s var(--ease) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .done h2 { font-size: clamp(40px, 4vw, 64px); letter-spacing: -.04em; }
+  .done p { max-width: 44ch; }
+  @media (max-width: 960px) {
+    .res { grid-template-columns: 1fr; }
+    .res__car { position: relative; height: auto; padding: calc(var(--nav-h) + 24px) 16px 28px; border-right: 0; }
+    .res__form { padding: 40px 16px; }
+  }
+</style>
+
+<script>
+  import { brand } from '../config/brand';
+  import { readConfig, soles, summarize } from '../lib/config';
+
+  if (!location.search.includes('trim=')) location.replace('/uno?paso=reserva#config');
+  const cfg = readConfig(), s = summarize(cfg);
+  const $ = (id: string) => document.getElementById(id)!;
+  $('rName').textContent = s.trim.name;
+  $('rColor').textContent = s.paint.name;
+  $('rWheel').textContent = s.wheel.name;
+  $('rInt').textContent = s.interior.name;
+  $('rRange').textContent = `${s.range} km`;
+  $('rPrice').textContent = soles(s.price);
+  ($('rImg') as HTMLImageElement).src = s.paint.id === 'glaciar' ? '/img/glaciar.webp' : '/img/side.webp';
+  ($('rEdit') as HTMLAnchorElement).href = `/uno${location.search}#config`;
+
+  const form = $('res') as HTMLFormElement;
+  const steps = [...form.querySelectorAll<HTMLElement>('[data-step]')], tabs = [...form.querySelectorAll<HTMLElement>('[data-tab]')];
+  let step = 1;
+  const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+  const checks: Record<string, () => boolean> = {
+    name: () => val('name').length > 3,
+    email: () => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('email')),
+    phone: () => /^9\d{8}$/.test(val('phone').replace(/\D/g, '')),
+    dni: () => /^\d{8}$/.test(val('dni')),
+  };
+  const valid = (n: number) => {
+    if (n === 1) { const bad = Object.keys(checks).filter((k) => !checks[k]()); form.querySelectorAll('.f').forEach((f) => f.classList.toggle('bad', bad.includes((f.querySelector('input') as HTMLInputElement).name))); return !bad.length; }
+    if (n === 3) return (form.elements.namedItem('terms') as HTMLInputElement).checked;
+    return true;
+  };
+  const studio = () => (form.querySelector('input[name=studio]:checked') as HTMLInputElement).closest('label')!.querySelector('b')!.textContent!;
+  const go = (n: number) => {
+    step = n;
+    steps.forEach((el) => (el.hidden = Number(el.dataset.step) !== n));
+    tabs.forEach((t) => { const k = Number(t.dataset.tab); t.classList.toggle('on', k === n); t.classList.toggle('ok', k < n); });
+    $('back').style.visibility = n > 1 ? 'visible' : 'hidden';
+    $('next').innerHTML = n === 3 ? 'Confirmar reserva · S/ 500 <span class="arr">→</span>' : `Continuar al paso ${n + 1} <span class="arr">→</span>`;
+    if (n === 3) $('rSum').innerHTML = [['Vehículo', s.trim.name], ['Color', s.paint.name], ['Aros · Interior', `${s.wheel.name} · ${s.interior.name}`], ['Entrega', studio()], ['A nombre de', val('name')], ['Precio', soles(s.price)], ['Reserva hoy', `S/ ${brand.reserveFee}`]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b.replace(/</g, '&lt;')}</dd></div>`).join('');
+  };
+  form.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.name === 'phone') t.value = t.value.replace(/\D/g, '').slice(0, 9).replace(/(\d{3})(?=\d)/g, '$1 '); if (t.name === 'dni') t.value = t.value.replace(/\D/g, ''); t.closest('.f')?.classList.remove('bad'); });
+  $('back').addEventListener('click', () => go(step - 1));
+  $('next').addEventListener('click', () => {
+    if (!valid(step)) return;
+    if (step < 3) return go(step + 1);
+    const code = `AND-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+    const msg = [`Hola ANDES, quiero reservar mi ${s.trim.name}.`, '', `Código: ${code}`, `Color: ${s.paint.name} · Aros: ${s.wheel.name} · Interior: ${s.interior.name}`, `Precio: ${soles(s.price)} · Reserva: S/ ${brand.reserveFee}`, `Entrega: ${studio()}${(form.elements.namedItem('drive') as HTMLInputElement).checked ? ' · con test drive' : ''}`, '', `${val('name')} · DNI ${val('dni')} · ${val('phone')} · ${val('email')}`].join('\n');
+    window.open(`https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    $('code').textContent = code;
+    steps.forEach((el) => (el.hidden = true)); form.querySelector('.res__nav')!.setAttribute('hidden', ''); form.querySelector('.steps')!.setAttribute('hidden', '');
+    $('done').hidden = false;
+  });
+  go(1);
+</script>

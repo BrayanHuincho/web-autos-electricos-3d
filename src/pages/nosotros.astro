@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+const values = [
+  { n: '01', img: 'n-salar', t: 'Diseñado para la altura', d: 'Probamos cada batería a 4 800 m en el abra de Ticlio y a −10 °C en Puno. Si funciona ahí, funciona en cualquier parte.' },
+  { n: '02', img: 'n-basalto', t: 'Energía limpia de verdad', d: 'La Red Altura se alimenta de centrales hidroeléctricas y solares del sur. Cada kilómetro, sin humo.' },
+  { n: '03', img: 'n-interior', t: 'Materiales del Perú', d: 'Interiores con fibra de alpaca, piezas de cobre reciclado y textiles hechos en Arequipa.' },
+];
+const timeline = [
+  ['2024', 'El primer prototipo', 'Un taller de Arequipa, tres ingenieros y una pregunta: ¿por qué ningún eléctrico sube bien a la sierra?'],
+  ['2025', 'Lima → Cusco en un día', '1 105 km y 3 330 m de subida con cuatro paradas cortas de carga.'],
+  ['2026', 'Presentamos el Uno', 'Abrimos reservas y la primera estación Altura en Miraflores.'],
+  ['2027', 'Primeras entregas', '30 estaciones de carga desde Piura hasta Puno.'],
+];
+const team = [
+  { img: 'lider', n: 'Valeria Quispe', r: 'Fundadora y CEO', q: 'Crecí en Puno. Quería un auto que subiera a mi casa sin rendirse.' },
+  { img: 'taller', n: 'Lucía Mamani', r: 'Jefa de baterías', q: 'Cada celda pasa 400 horas en cámara de frío antes de salir.' },
+  { img: 'ing', n: 'Diego Huamán', r: 'Director de diseño', q: 'Dibujamos el Uno mirando la silueta de la cordillera.' },
+];
+const life = [['equipo', 'Ingeniería · Arequipa'], ['diseno', 'Un hito: Lima → Cusco en un día'], ['pruebas', 'Rutas de prueba en la sierra']];
+const nums = [['3', 'años de desarrollo'], ['14', 'estaciones Altura'], ['4 800', 'm de altura probados'], ['0', 'gramos de CO₂ por km']];
+---
+<Base title="Nosotros" description="ANDES: una marca de autos eléctricos diseñada para la geografía del Perú.">
+  <section class="intro">
+    <img class="intro__bg" src="/img/n-niebla.webp" alt="" width="1400" height="880" />
+    <div class="wrap intro__txt">
+      <p class="mono">Nosotros</p>
+      <h1 data-split>Los eléctricos no se<br />diseñaron para los Andes.<br /><span class="copper">Nosotros sí.</span></h1>
+      <p class="lead" data-reveal="0.3">Somos una marca peruana de autos eléctricos. Nacimos para resolver un problema simple: los autos eléctricos del mundo pierden fuerza y autonomía en la altura. El nuestro, no.</p>
+    </div>
+  </section>
+
+  <section class="nums wrap">
+    {nums.map(([n, l], i) => <div data-reveal={i * 0.06}><b>{n}</b><span>{l}</span></div>)}
+  </section>
+
+  <section class="vals wrap">
+    <p class="mono dim">Lo que nos mueve</p>
+    {values.map((v, i) => (
+      <article class={`val${i % 2 ? ' val--rev' : ''}`}>
+        <figure data-reveal><img src={`/img/${v.img}.webp`} alt="" loading="lazy" width="1400" height="880" /></figure>
+        <div data-reveal="0.1"><span class="mono copper">{v.n}</span><h2>{v.t}</h2><p>{v.d}</p></div>
+      </article>
+    ))}
+  </section>
+
+  <section class="team wrap">
+    <p class="mono dim">Las personas detrás</p>
+    <h2 data-split>86 personas.<br />Un mismo destino.</h2>
+    <div class="team__grid">
+      {team.map((t, i) => <article data-reveal={i * 0.08}><img src={`/img/team/${t.img}.webp`} alt={t.n} loading="lazy" width="900" height="600" /><div><b>{t.n}</b><span class="mono copper">{t.r}</span><p>“{t.q}”</p></div></article>)}
+    </div>
+    <div class="life">
+      {life.map(([img, cap], i) => <figure data-reveal={i * 0.08}><img src={`/img/team/${img}.webp`} alt={cap} loading="lazy" width="900" height="600" /><figcaption class="mono">{cap}</figcaption></figure>)}
+    </div>
+  </section>
+
+  <section class="time light">
+    <div class="wrap">
+      <p class="mono dim">Nuestro camino</p>
+      <h2 data-split>De un taller<br />a la cordillera.</h2>
+      <ol>{timeline.map(([y, t, d], i) => <li data-reveal={i * 0.06}><b>{y}</b><div><h3>{t}</h3><p class="dim">{d}</p></div></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="join wrap">
+    <h2 data-split>¿Subes con nosotros?</h2>
+    <div class="join__cta" data-reveal><a class="btn btn--copper btn--big" href="/uno#config">Reservar mi Uno <span class="arr">→</span></a><a class="btn btn--big" href="/uno">Configurarlo en 3D</a></div>
+  </section>
+</Base>
+<style>
+  .intro { position: relative; min-height: 100vh; display: grid; align-items: end; overflow: hidden; }
+  .intro__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+  .intro::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--night) 8%, rgba(11,13,16,.4) 60%, rgba(11,13,16,.8)); }
+  .intro__txt { position: relative; z-index: 1; display: grid; gap: 24px; padding-bottom: 12vh; }
+  .intro h1 { font-size: clamp(40px, 6vw, 104px); letter-spacing: -.05em; }
+  .lead { max-width: 52ch; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; opacity: .9; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 40px; }
+  .nums div { display: grid; gap: 6px; padding: 28px; border: 1px solid var(--line); background: var(--night-2); }
+  .nums b { font-family: var(--display); font-weight: 300; font-size: clamp(44px, 5vw, 80px); letter-spacing: -.05em; line-height: 1; }
+  .nums span { color: var(--stone); }
+  .vals { display: grid; gap: 100px; padding: 160px 0; }
+  .val { display: grid; grid-template-columns: 1.2fr 1fr; gap: 60px; align-items: center; }
+  .val--rev figure { order: 2; }
+  .val img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .val div { display: grid; gap: 16px; }
+  .val h2 { font-size: clamp(34px, 3.6vw, 60px); letter-spacing: -.04em; }
+  .val p { font-size: 18px; line-height: 1.6; color: var(--stone); max-width: 42ch; }
+  .team { padding-bottom: 150px; }
+  .team h2 { font-size: clamp(40px, 5vw, 88px); letter-spacing: -.045em; margin: 14px 0 60px; }
+  .team__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .team__grid article { background: var(--night-2); border: 1px solid var(--line); }
+  .team__grid img { width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; filter: grayscale(.35); transition: filter .5s; }
+  .team__grid article:hover img { filter: none; }
+  .team__grid div { display: grid; gap: 6px; padding: 22px; }
+  .team__grid b { font-family: var(--display); font-weight: 300; font-size: 24px; }
+  .team__grid p { color: var(--stone); font-size: 15px; line-height: 1.5; margin-top: 6px; }
+  .life { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .life figure { position: relative; overflow: hidden; }
+  .life img { width: 100%; height: 340px; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .life figure:hover img { transform: scale(1.05); }
+  .life figcaption { position: absolute; left: 14px; bottom: 14px; padding: 6px 10px; background: rgba(11,13,16,.8); }
+  .time { padding: 150px 0; }
+  .time h2 { font-size: clamp(40px, 5vw, 88px); letter-spacing: -.045em; margin: 14px 0 60px; }
+  .time li { display: grid; grid-template-columns: 240px 1fr; gap: 30px; align-items: baseline; padding: 34px 0; border-top: 1px solid var(--line-d); }
+  .time b { font-family: var(--display); font-weight: 300; font-size: clamp(48px, 5vw, 88px); letter-spacing: -.05em; color: var(--copper); }
+  .time h3 { font-size: 28px; letter-spacing: -.02em; margin-bottom: 8px; }
+  .time p { font-size: 17px; max-width: 50ch; }
+  .join { display: grid; justify-items: center; gap: 34px; padding: 160px 0 60px; text-align: center; }
+  .join h2 { font-size: clamp(44px, 7vw, 120px); letter-spacing: -.05em; }
+  .join__cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn--big { height: 60px; padding: 0 32px; font-size: 13px; }
+  @media (max-width: 860px) {
+    .nums { grid-template-columns: 1fr 1fr; }
+    .val, .val--rev { grid-template-columns: 1fr; gap: 24px; } .val--rev figure { order: 0; }
+    .vals { gap: 70px; padding: 100px 0; }
+    .time li { grid-template-columns: 1fr; gap: 8px; }
+    .team__grid, .life { grid-template-columns: 1fr; } .life img { height: 240px; }
+  }
+</style>

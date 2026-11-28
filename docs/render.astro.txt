@@ -1,0 +1,11 @@
+<html><body style="margin:0;background:#0b0d10"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas>
+<script>
+import { createCar } from '../scene/car';
+import { paints } from '../config/brand';
+const q = new URLSearchParams(location.search);
+const car = await createCar(document.getElementById('c') as HTMLCanvasElement);
+const p = paints.find((x) => x.id === (q.get('c') || 'cobre'))!; car.setPaint(p.hex, p.metal, p.rough, p.cc);
+const v = q.get('v')!.split(',').map(Number);
+car.setShot({ pos: [v[0], v[1], v[2]], look: [0, v[3] ?? .5, 0], fov: v[4] ?? 28 }, true);
+car.state.lights = 1; car.state.xray = Number(q.get('x') || 0);
+</script></body></html>

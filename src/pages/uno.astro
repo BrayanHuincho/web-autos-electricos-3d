@@ -1,0 +1,186 @@
+---
+import Base from '../layouts/Base.astro';
+import { interiors, paints, trims, wheels } from '../config/brand';
+const soles = (n: number) => `S/ ${n.toLocaleString('es-PE')}`;
+---
+<Base title="Configura tu Uno" description="Configura tu ANDES Uno en 3D: versión, color, aros e interior. Precio y autonomía al instante." footer={false}>
+  <section class="cfg" id="config">
+    <div class="cfg__stage" data-cursor="Girar">
+      <canvas id="car3d" aria-label="Tu ANDES Uno en 3D. Arrastra para girarlo." role="img"></canvas>
+      <div class="cfg__views" role="group" aria-label="Vistas">
+        <button type="button" data-view="0" class="on">Frente</button>
+        <button type="button" data-view="1">Perfil</button>
+        <button type="button" data-view="2">Trasera</button>
+        <button type="button" data-view="3">Arriba</button>
+      </div>
+      <div class="cfg__live mono">
+        <span><b id="lRange">620</b> km</span>
+        <span><b id="lAccel">5,1</b> s</span>
+        <span><b id="lHp">420</b> hp</span>
+      </div>
+    </div>
+
+    <form class="cfg__panel" id="cfg">
+      <header>
+        <p class="pick" id="pickNote" hidden>Paso 1 de 2 · Elige tu auto y luego pulsa <b>Reservar</b></p>
+        <p class="mono dim">ANDES Uno · Configurador</p>
+        <h1 id="cName">Uno Gran Autonomía</h1>
+        <p class="dim" id="cColorHint"></p>
+      </header>
+
+      <fieldset class="grp">
+        <legend class="mono dim">01 · Versión</legend>
+        {trims.map((t) => (
+          <label class="trim">
+            <input type="radio" name="trim" value={t.id} />
+            <span>
+              <b>{t.name}</b>
+              <em class="mono">{t.rangeKm} km · {t.accel.toString().replace('.', ',')} s · {t.drive}</em>
+              <i>{soles(t.price)}</i>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset class="grp">
+        <legend class="mono dim">02 · Color · <span id="cColor"></span></legend>
+        <div class="swatches">
+          {paints.map((p) => <label class="sw" title={p.name}><input type="radio" name="color" value={p.id} /><span style={`--c:${p.hex}`}></span></label>)}
+        </div>
+      </fieldset>
+
+      <fieldset class="grp grp--two">
+        <legend class="mono dim">03 · Aros</legend>
+        {wheels.map((w) => <label class="opt"><input type="radio" name="wheel" value={w.id} /><span><b>{w.name}</b><em>{w.detail}</em><i>{w.price ? `+${soles(w.price)}` : 'Incluido'}</i></span></label>)}
+      </fieldset>
+
+      <fieldset class="grp grp--two">
+        <legend class="mono dim">04 · Interior</legend>
+        {interiors.map((w) => <label class="opt"><input type="radio" name="interior" value={w.id} /><span><b>{w.name}</b><em>{w.detail}</em><i>{w.price ? `+${soles(w.price)}` : 'Incluido'}</i></span></label>)}
+      </fieldset>
+
+      <div class="cfg__sum">
+        <div><span class="mono dim">Precio total</span><strong id="cPrice">S/ 0</strong><span class="mono dim">Reserva hoy con S/ 500 · reembolsable</span></div>
+        <div class="cfg__btns">
+          <button type="button" class="share" id="share" aria-label="Compartir configuración"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5" /></svg></button>
+          <a class="reserve" id="reserve" href="/reserva"><span><small>Reservar este auto</small>Pagar S/ 500 reembolsables</span><i aria-hidden="true">→</i></a>
+        </div>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .cfg { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(380px, 1fr); min-height: 100vh; }
+  .cfg__stage { position: sticky; top: 0; height: 100vh; height: 100dvh; }
+  .cfg__stage canvas { width: 100%; height: 100%; display: block; }
+  .cfg__views { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; background: rgba(18,21,26,.8); backdrop-filter: blur(12px); border: 1px solid var(--line); }
+  .cfg__views button { padding: 10px 16px; border: 0; background: none; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--stone); transition: color .3s, background .3s; }
+  .cfg__views button.on { background: var(--salt); color: var(--night); }
+  .cfg__views button:hover:not(.on) { color: var(--salt); }
+  .cfg__live { position: absolute; left: 32px; top: calc(var(--nav-h) + 20px); display: grid; gap: 6px; color: var(--stone); }
+  .cfg__live b { font-family: var(--display); font-weight: 300; font-size: 30px; letter-spacing: -.03em; color: var(--salt); margin-right: 6px; }
+  .cfg__panel { display: grid; align-content: start; gap: 36px; padding: calc(var(--nav-h) + 40px) 40px 0; border-left: 1px solid var(--line); background: var(--night-2); }
+  .cfg__panel h1 { font-size: clamp(32px, 2.8vw, 46px); letter-spacing: -.03em; margin: 12px 0 10px; }
+  .pick { margin-bottom: 18px; padding: 12px 16px; border-left: 2px solid var(--copper); background: rgba(200,116,58,.1); font-size: 14px; }
+  .grp { border: 0; display: grid; gap: 8px; }
+  .grp legend { margin-bottom: 14px; }
+  .grp legend span { color: var(--salt); }
+  .grp--two { grid-template-columns: 1fr 1fr; }
+  .grp--two legend { grid-column: 1 / -1; }
+  .grp input { position: absolute; opacity: 0; }
+  .trim, .opt, .sw { position: relative; }
+  .trim span, .opt span { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); cursor: pointer; transition: border-color .3s, background .3s; }
+  .trim span { grid-template-columns: 1fr auto; }
+  .trim b, .opt b { font-weight: 500; }
+  .trim em { grid-column: 1; font-style: normal; color: var(--stone); font-size: 10.5px; }
+  .trim i { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-family: var(--display); font-weight: 300; }
+  .opt em { font-style: normal; color: var(--stone); font-size: 13px; }
+  .opt i { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--copper); margin-top: 6px; }
+  .trim span:hover, .opt span:hover { border-color: rgba(242,240,235,.3); }
+  .trim input:checked + span, .opt input:checked + span { border-color: var(--salt); background: rgba(242,240,235,.04); }
+  input:focus-visible + span { outline: 1px solid var(--glacier); outline-offset: 3px; }
+  .swatches { display: flex; gap: 12px; }
+  .sw span { display: block; width: 52px; height: 52px; border-radius: 50%; cursor: pointer; background: radial-gradient(120% 120% at 30% 25%, color-mix(in srgb, var(--c) 55%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 60%, #000) 100%); box-shadow: 0 0 0 1px var(--line); transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
+  .sw span:hover { transform: scale(1.08); }
+  .sw input:checked + span { box-shadow: 0 0 0 2px var(--night-2), 0 0 0 3px var(--salt); }
+  .cfg__sum { position: sticky; bottom: 0; z-index: 3; display: grid; gap: 16px; margin: 0 -40px; padding: 22px 40px calc(22px + env(safe-area-inset-bottom)); background: rgba(18,21,26,.95); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+  .cfg__sum > div:first-child { display: grid; gap: 4px; }
+  .cfg__sum strong { font-family: var(--display); font-weight: 300; font-size: 40px; letter-spacing: -.03em; }
+  .cfg__btns { display: grid; grid-template-columns: 58px 1fr; gap: 8px; }
+  .share { display: grid; place-items: center; border: 1px solid var(--line); background: none; transition: border-color .3s; }
+  .share:hover { border-color: var(--salt); }
+  .share svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .reserve { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 22px; background: var(--copper); color: #fff; transition: background .3s; }
+  .reserve:hover { background: var(--copper-2); }
+  .reserve span { display: grid; font-weight: 500; font-size: 16px; }
+  .reserve small { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+  .reserve i { font-style: normal; font-size: 24px; transition: transform .4s var(--ease); }
+  .reserve:hover i { transform: translateX(5px); }
+  .bump { animation: bump .6s var(--ease); }
+  @keyframes bump { 30% { color: var(--copper); } }
+  @media (max-width: 960px) {
+    .cfg { grid-template-columns: 1fr; }
+    .cfg__stage { position: sticky; top: 0; z-index: 2; height: 46vh; background: var(--night); }
+    .cfg__live { top: calc(var(--nav-h) + 4px); left: 16px; } .cfg__live b { font-size: 20px; }
+    .cfg__views { bottom: 10px; } .cfg__views button { padding: 8px 10px; }
+    .cfg__panel { padding: 28px 16px 0; border-left: 0; }
+    .cfg__sum { margin: 0 -16px; padding: 12px 16px; gap: 10px; } .cfg__sum strong { font-size: 28px; } .cfg__sum > div:first-child > .mono:last-child { display: none; }
+    .swatches { gap: 8px; } .sw span { width: 44px; height: 44px; }
+  }
+</style>
+
+<script>
+  import { gsap } from '../features/site';
+  import { createCar, type Shot } from '../scene/car';
+  import { paints } from '../config/brand';
+  import { readConfig, soles, summarize, toQuery, type Config } from '../lib/config';
+
+  const form = document.getElementById('cfg') as HTMLFormElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const z = innerWidth < 960 ? 1.3 : 1;
+  const views: Shot[] = [
+    { pos: [6 * z, 1.4, 5.2 * z], look: [0, .5, 0], fov: 30 },
+    { pos: [0, 1, 8.4 * z], look: [0, .5, 0], fov: 28 },
+    { pos: [-6 * z, 1.5, -4.8 * z], look: [0, .55, 0], fov: 30 },
+    { pos: [2 * z, 8 * z, 2.4 * z], look: [0, .2, 0], fov: 32 },
+  ];
+  let cfg: Config = readConfig();
+  const car = await createCar(document.getElementById('car3d') as HTMLCanvasElement, { interactive: true });
+  car.setShot({ pos: [9, 3, 10], look: [0, .5, 0] }, true);
+  car.setShot(views[0]);
+  gsap.to(car.state, { lights: 1, duration: 1, delay: .4 });
+
+  const bump = (el: HTMLElement, v: string) => { if (el.textContent === v) return; el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+  const apply = (first = false) => {
+    (['trim', 'color', 'wheel', 'interior'] as const).forEach((k) => { const i = form.querySelector<HTMLInputElement>(`input[name=${k}][value="${cfg[k]}"]`); if (i) i.checked = true; });
+    const s = summarize(cfg);
+    car.setPaint(s.paint.hex, s.paint.metal, s.paint.rough, s.paint.cc);
+    car.setInterior(cfg.interior === 'alpaca' ? '#c9b79c' : '#1f2024');
+    $('cName').textContent = s.trim.name;
+    $('cColor').textContent = s.paint.name;
+    $('cColorHint').textContent = s.paint.hint;
+    bump($('cPrice'), soles(s.price));
+    bump($('lRange'), String(s.range));
+    bump($('lAccel'), s.trim.accel.toString().replace('.', ','));
+    bump($('lHp'), String(s.trim.hp));
+    const q = toQuery(cfg);
+    ($('reserve') as HTMLAnchorElement).href = `/reserva?${q}`;
+    if (!first) history.replaceState(null, '', `?${q}#config`);
+  };
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    cfg = { ...cfg, [t.name]: t.value };
+    if (t.name === 'color') { car.setShot(views[1]); setView(1); }
+    apply();
+  });
+  const setView = (i: number) => document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.classList.toggle('on', Number(b.dataset.view) === i));
+  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => { car.setShot(views[Number(b.dataset.view)]); setView(Number(b.dataset.view)); }));
+  $('share').addEventListener('click', async () => {
+    const url = location.href, b = $('share');
+    try { if (navigator.share) await navigator.share({ title: 'Mi ANDES Uno', url }); else { await navigator.clipboard.writeText(url); b.textContent = 'Copiado ✓'; setTimeout(() => (b.textContent = 'Compartir'), 1600); } } catch {}
+  });
+  void paints;
+  if (location.search.includes('paso=reserva')) $('pickNote').hidden = false;
+  apply(true);
+</script>

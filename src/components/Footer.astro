@@ -1,0 +1,30 @@
+---
+import { brand } from '../config/brand';
+---
+<footer class="foot">
+  <div class="wrap">
+    <a class="foot__big" href="/uno#config"><span>Reserva tu</span> <span class="copper">Uno →</span></a>
+    <div class="foot__grid">
+      <div><span class="mono dim">Modelo</span><a href="/uno">ANDES Uno</a><a href="/uno#config">Configurar</a></div>
+      <div><span class="mono dim">Energía</span><a href="/carga">Red Altura</a><a href="/carga#planificador">Planificar viaje</a></div>
+      <div><span class="mono dim">Marca</span><a href="/nosotros">Nosotros</a><a href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></div>
+    </div>
+    <div class="foot__base mono dim">
+      <span>© {new Date().getFullYear()} ANDES · Marca ficticia de demostración</span>
+      <a href={brand.modelCredit.href} target="_blank" rel="noopener">{brand.modelCredit.text}</a>
+      <span>Diseñado y desarrollado por <a href={brand.credits.href}>{brand.credits.by}</a></span>
+    </div>
+  </div>
+</footer>
+<style>
+  .foot { padding: 140px 0 32px; border-top: 1px solid var(--line); }
+  .foot__big { display: block; white-space: nowrap; font-family: var(--display); font-weight: 300; font-size: clamp(36px, 7.4vw, 124px); line-height: .95; letter-spacing: -.04em; transition: letter-spacing .8s var(--ease); }
+  .foot__big:hover { letter-spacing: -.01em; }
+  .foot__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 100px; padding-top: 30px; border-top: 1px solid var(--line); }
+  .foot__grid div { display: grid; gap: 10px; align-content: start; }
+  .foot__grid a { font-size: 15px; transition: color .3s; }
+  .foot__grid a:hover { color: var(--copper); }
+  .foot__base { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 80px; font-size: 10.5px; }
+  .foot__base a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 760px) { .foot__grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import { chargers, trips, trims } from '../config/brand';
+const fast = chargers.filter((c) => c.kw >= 350).length;
+---
+<Base title="Red de carga Altura" description="La red de carga rápida ANDES Altura en el Perú: mapa de cargadores y planificador de viajes con autonomía real.">
+  <section class="hero wrap">
+    <p class="mono dim">Red Altura</p>
+    <h1 data-split>Carga donde<br />otros no llegan.</h1>
+    <dl class="stats">
+      <div><dt class="mono dim">Estaciones</dt><dd data-count={chargers.length}>0</dd></div>
+      <div><dt class="mono dim">Ultra rápidas 350 kW</dt><dd data-count={fast}>0</dd></div>
+      <div><dt class="mono dim">Más alta</dt><dd><span data-count="3827">0</span><small> m</small></dd></div>
+      <div><dt class="mono dim">10 → 80 %</dt><dd><span data-count="18">0</span><small> min</small></dd></div>
+    </dl>
+  </section>
+
+  <section class="mapsec">
+    <div id="map" class="map" aria-label="Mapa de cargadores ANDES en Perú"></div>
+    <aside class="side">
+      <div class="filters" role="group" aria-label="Filtrar">
+        <button type="button" data-f="all" class="on">Todas</button>
+        <button type="button" data-f="350">350 kW</button>
+        <button type="button" data-f="150">150 kW</button>
+      </div>
+      <ul class="list" id="list">
+        {chargers.map((c) => (
+          <li data-id={c.id} data-kw={c.kw}>
+            <button type="button">
+              <span class="list__city">{c.city}</span>
+              <span class="dim">{c.place}</span>
+              <span class="mono"><i class={c.kw >= 350 ? 'ultra' : ''}></i>{c.kw} kW · {c.stalls} puntos · {c.alt.toLocaleString('es-PE')} m</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  </section>
+
+  <section class="plan wrap" id="planificador">
+    <header class="plan__head">
+      <div><p class="mono dim">Planificador · desde Lima</p><h2 data-split>¿A dónde vas?</h2></div>
+      <div class="plan__ctl">
+        <div class="seg" role="radiogroup" aria-label="Ruta">{trips.map((t, i) => <label><input type="radio" name="trip" value={t.id} checked={i === 0} /><span>{t.label.replace('Lima → ', '')}</span></label>)}</div>
+        <div class="seg seg--sm" role="radiogroup" aria-label="Versión">{trims.map((t) => <label><input type="radio" name="trim" value={t.id} checked={t.id === 'largo'} /><span>{t.name.replace('Uno ', '') || 'Uno'} · {t.rangeKm} km</span></label>)}</div>
+      </div>
+    </header>
+    <div class="plan__out" aria-live="polite">
+      <div class="plan__kpis">
+        <div><span class="mono dim">Distancia</span><b id="pKm">0</b><small>km</small></div>
+        <div><span class="mono dim">Paradas de carga</span><b id="pStops">0</b></div>
+        <div><span class="mono dim">Tiempo total</span><b id="pTime">0</b><small>h</small></div>
+        <div><span class="mono dim">Ahorro vs. gasolina</span><b id="pSave">0</b><small>S/</small></div>
+      </div>
+      <ol class="legs" id="legs"></ol>
+    </div>
+  </section>
+</Base>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+<style>
+  .hero { padding: calc(var(--nav-h) + 90px) 0 70px; }
+  .hero h1 { font-size: clamp(48px, 7vw, 124px); letter-spacing: -.05em; margin: 16px 0 70px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .stats div { padding: 22px 20px 0 0; display: grid; gap: 6px; }
+  .stats div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+  .stats dd { font-family: var(--display); font-weight: 300; font-size: clamp(40px, 4.4vw, 72px); letter-spacing: -.04em; }
+  .stats small { font-size: .35em; color: var(--stone); }
+
+  .mapsec { display: grid; grid-template-columns: 1fr 380px; height: 80vh; min-height: 560px; border-block: 1px solid var(--line); }
+  .map { height: 100%; background: var(--night-2); }
+  .side { display: grid; grid-template-rows: auto 1fr; border-left: 1px solid var(--line); min-height: 0; }
+  .filters { display: flex; border-bottom: 1px solid var(--line); }
+  .filters button { flex: 1; padding: 16px; border: 0; background: none; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--stone); transition: color .3s, background .3s; }
+  .filters button.on { color: var(--night); background: var(--salt); }
+  .list { overflow-y: auto; }
+  .list li.off { display: none; }
+  .list button { width: 100%; display: grid; gap: 4px; padding: 18px 22px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; transition: background .3s; }
+  .list button:hover, .list li.on button { background: rgba(242,240,235,.05); }
+  .list__city { font-family: var(--display); font-weight: 300; font-size: 22px; }
+  .list .mono { display: flex; align-items: center; gap: 8px; color: var(--stone); font-size: 10.5px; }
+  .list i { width: 7px; height: 7px; border-radius: 50%; background: var(--stone); }
+  .list i.ultra { background: var(--glacier); box-shadow: 0 0 10px var(--glacier); }
+  :global(.pin) { width: 14px; height: 14px; border-radius: 50%; background: var(--stone); border: 2px solid var(--night); }
+  :global(.pin--ultra) { background: var(--glacier); box-shadow: 0 0 0 6px rgba(158,216,230,.18), 0 0 18px var(--glacier); }
+  :global(.pin.on) { background: var(--copper); box-shadow: 0 0 0 8px rgba(200,116,58,.25); }
+  :global(.leaflet-container) { font-family: var(--sans); background: var(--night-2); }
+  :global(.leaflet-tile-pane) { filter: invert(1) hue-rotate(185deg) brightness(.82) contrast(.92) saturate(.35); }
+  :global(.leaflet-popup-content-wrapper), :global(.leaflet-popup-tip) { background: var(--night-3); color: var(--salt); border-radius: 0; }
+  :global(.leaflet-popup-content b) { font-family: var(--display); font-weight: 300; font-size: 18px; }
+  :global(.leaflet-control-attribution) { background: rgba(11,13,16,.7) !important; color: var(--stone) !important; }
+  :global(.leaflet-control-attribution a) { color: var(--salt) !important; }
+
+  .plan { padding-top: 140px; }
+  .plan__head { display: flex; justify-content: space-between; align-items: end; gap: 30px; flex-wrap: wrap; margin-bottom: 50px; }
+  .plan h2 { font-size: clamp(40px, 5vw, 84px); letter-spacing: -.04em; margin-top: 12px; }
+  .plan__ctl { display: grid; gap: 8px; justify-items: end; }
+  .seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; }
+  .seg span { display: block; padding: 12px 18px; font-size: 15px; cursor: pointer; color: var(--stone); transition: background .3s, color .3s; }
+  .seg span:hover { color: var(--salt); }
+  .seg input:checked + span { background: var(--salt); color: var(--night); }
+  .seg input:focus-visible + span { outline: 1px solid var(--glacier); }
+  .seg--sm span { padding: 8px 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .plan__kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .plan__kpis div { padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; background: var(--night-2); border: 1px solid var(--line); }
+  .plan__kpis div:last-child { border-color: var(--copper); }
+  .plan__kpis div:last-child b { color: var(--copper); }
+  .plan__kpis .mono { width: 100%; }
+  .plan__kpis b { font-family: var(--display); font-weight: 300; font-size: clamp(40px, 4.2vw, 68px); letter-spacing: -.04em; }
+  .plan__kpis small { color: var(--stone); }
+  .legs { margin-top: 30px; display: grid; position: relative; }
+  .legs::before { content: ''; position: absolute; left: 19px; top: 30px; bottom: 30px; width: 1px; background: linear-gradient(var(--glacier), var(--copper)); }
+  .legs :global(li) { position: relative; display: grid; grid-template-columns: 40px 1fr auto auto; gap: 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .legs :global(.n) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--night); border: 1px solid var(--line); }
+  .legs :global(.n) { font-family: var(--mono); font-size: 11px; color: var(--stone); }
+  .legs :global(.c) { font-family: var(--display); font-weight: 300; font-size: 22px; }
+  .legs :global(.bar) { width: 160px; height: 3px; background: var(--line); }
+  .legs :global(.bar i) { display: block; height: 100%; background: var(--glacier); }
+  .legs :global(.m) { font-family: var(--mono); font-size: 11px; color: var(--stone); text-align: right; min-width: 260px; }
+  @media (max-width: 960px) {
+    .stats, .plan__kpis { grid-template-columns: 1fr 1fr; }
+    .stats div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .plan__ctl { justify-items: start; }
+    .mapsec { grid-template-columns: 1fr; height: auto; }
+    .map { height: 60vh; }
+    .side { border-left: 0; max-height: 50vh; }
+    .legs :global(li) { grid-template-columns: 30px 1fr auto; } .legs :global(.bar) { display: none; }
+  }
+</style>
+
+<script>
+  import L from 'leaflet';
+  import { chargers, trims, trips } from '../config/brand';
+
+  const map = L.map('map', { zoomControl: false, scrollWheelZoom: false, attributionControl: true }).setView([-11.2, -75.6], 6);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 18,
+  }).addTo(map);
+  const markers = new Map<string, L.Marker>();
+  chargers.forEach((c) => {
+    const icon = L.divIcon({ className: '', html: `<div class="pin ${c.kw >= 350 ? 'pin--ultra' : ''}" data-pin="${c.id}"></div>`, iconSize: [14, 14] });
+    const m = L.marker([c.lat, c.lng], { icon }).addTo(map).bindPopup(`<b>${c.city}</b><br>${c.place}<br>${c.kw} kW · ${c.stalls} puntos · ${c.alt.toLocaleString('es-PE')} m s. n. m.`);
+    m.on('click', () => select(c.id, false));
+    markers.set(c.id, m);
+  });
+  const items = [...document.querySelectorAll<HTMLLIElement>('#list li')];
+  const select = (id: string, fly = true) => {
+    items.forEach((li) => li.classList.toggle('on', li.dataset.id === id));
+    document.querySelectorAll('[data-pin]').forEach((p) => p.classList.toggle('on', (p as HTMLElement).dataset.pin === id));
+    const c = chargers.find((x) => x.id === id)!;
+    if (fly) { map.flyTo([c.lat, c.lng], 11, { duration: 1.4 }); markers.get(id)!.openPopup(); }
+    items.find((li) => li.dataset.id === id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  items.forEach((li) => li.querySelector('button')!.addEventListener('click', () => select(li.dataset.id!)));
+  document.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b));
+    const f = b.dataset.f!;
+    items.forEach((li) => li.classList.toggle('off', f !== 'all' && li.dataset.kw !== f));
+    chargers.forEach((c) => { const show = f === 'all' || String(c.kw) === f; const m = markers.get(c.id)!; show ? m.addTo(map) : m.remove(); });
+    map.flyTo([-11.2, -75.6], 6, { duration: 1 });
+  }));
+
+  let routeLine: L.Polyline | null = null;
+  const $ = (id: string) => document.getElementById(id)!;
+  const plan = () => {
+    const trip = trips.find((t) => t.id === (document.querySelector('input[name=trip]:checked') as HTMLInputElement).value)!;
+    const trim = trims.find((t) => t.id === (document.querySelector('input[name=trim]:checked') as HTMLInputElement).value)!;
+    const realRange = trim.rangeKm * (1 - Math.min(.25, trip.climb / 20000));
+    const stops = trip.stops.map((id) => chargers.find((c) => c.id === id)!);
+    const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos(a.lat * Math.PI / 180)) * 111 * 1.32;
+    let prev = { lat: -12.05, lng: -77.04 };
+    const raw = stops.map((s) => { const d = kmBetween(prev, s); prev = s; return d; });
+    const k = trip.km / raw.reduce((a, b) => a + b, 0);
+    const kms = raw.map((d) => Math.round(d * k));
+    const use = (km: number) => (km / realRange) * 100;
+    const legs: { city: string; km: number; arrive: number; charge: number; to: number }[] = [];
+    let battery = 100, charges = 0, chargeMin = 0;
+    kms.forEach((km, i) => {
+      battery -= use(km);
+      const arrive = Math.round(battery);
+      let to = 0, mins = 0;
+      if (i < kms.length - 1) {
+        const need = use(kms[i + 1]) + 15;
+        if (need > battery) {
+          to = Math.min(100, Math.ceil(need / 5) * 5);
+          mins = Math.round(((Math.min(to, 80) - battery) / 70) * 18 + Math.max(0, to - 80) * .9);
+          battery = to; charges++; chargeMin += mins;
+        }
+      }
+      legs.push({ city: stops[i].city, km, arrive, charge: mins, to });
+    });
+    const hours = trip.hours + chargeMin / 60;
+    const save = Math.round(trip.km / 12 * 17.5 - trip.km * .19 * .65);
+    $('pKm').textContent = trip.km.toLocaleString('es-PE');
+    $('pStops').textContent = String(charges);
+    $('pTime').textContent = hours.toFixed(1).replace('.', ',');
+    $('pSave').textContent = save.toLocaleString('es-PE');
+    $('legs').innerHTML = `<li><span class="n">00</span><span class="c">Lima</span><span class="bar"><i style="width:100%"></i></span><span class="m">Salida · 100 %</span></li>` + legs.map((l, i) => `<li><span class="n">0${i + 1}</span><span class="c">${l.city}</span><span class="bar"><i style="width:${l.arrive}%"></i></span><span class="m">+${l.km} km · llegas con ${l.arrive} %${l.to ? ` · carga a ${l.to} % en ${l.charge} min` : (i < legs.length - 1 ? ' · sin parar' : ' · destino')}</span></li>`).join('');
+    routeLine?.remove();
+    routeLine = L.polyline([[-12.05, -77.04], ...stops.map((s) => [s.lat, s.lng] as [number, number])], { color: '#c8743a', weight: 2, dashArray: '6 8' }).addTo(map);
+  };
+  document.querySelectorAll('input[name=trip], input[name=trim]').forEach((i) => i.addEventListener('change', plan));
+  plan();
+</script>

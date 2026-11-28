@@ -1,0 +1,40 @@
+---
+---
+<div class="pre" id="pre" aria-hidden="true">
+  <svg class="pre__ridge" viewBox="0 0 600 120" preserveAspectRatio="xMidYMid meet">
+    <path pathLength="1" d="M0 110 L90 70 L140 86 L220 30 L262 52 L300 8 L346 56 L392 38 L460 80 L520 64 L600 108" />
+  </svg>
+  <div class="pre__lights"><i></i><i></i></div>
+  <p class="pre__word">ANDES</p>
+  <p class="pre__count"><b id="preNum">0</b> km/h</p>
+</div>
+<script is:inline>
+  (function () {
+    var el = document.getElementById('pre');
+    var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+    var internal = nav !== 'reload' && document.referrer.indexOf(location.origin) === 0;
+    if (internal || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); window.__preMs = 0; return; }
+    window.__preMs = 2100;
+    var n = document.getElementById('preNum'), t0 = performance.now(), D = 1500;
+    (function tick(t) {
+      var p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3);
+      n.textContent = String(Math.round(e * 100));
+      if (p < 1) return requestAnimationFrame(tick);
+      el.classList.add('done'); setTimeout(function () { el.remove(); }, 1100);
+    })(t0);
+  })();
+</script>
+<style>
+  .pre { position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: 22px; background: var(--night); clip-path: circle(150% at 50% 50%); transition: clip-path 1s cubic-bezier(.76, 0, .24, 1) .2s; }
+  .pre.done { clip-path: circle(0% at 50% 58%); }
+  .pre__ridge { width: min(520px, 80vw); height: auto; }
+  .pre__ridge path { fill: none; stroke: var(--salt); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s cubic-bezier(.65, 0, .35, 1) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .pre__lights { display: flex; gap: 90px; margin-top: -6px; }
+  .pre__lights i { width: 64px; height: 4px; border-radius: 4px; background: #eaf6ff; box-shadow: 0 0 18px #eaf6ff, 0 0 60px rgba(158,216,230,.8); opacity: 0; transform: scaleX(.2); animation: on .5s 1s cubic-bezier(.19, 1, .22, 1) forwards; }
+  @keyframes on { 30% { opacity: 1; } 45% { opacity: .2; } to { opacity: 1; transform: none; } }
+  .pre__word { font-family: var(--display); font-weight: 300; font-size: 22px; letter-spacing: .6em; padding-left: .6em; opacity: 0; animation: fade .6s 1.2s forwards; }
+  .pre__count { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--stone); text-transform: uppercase; }
+  .pre__count b { color: var(--salt); font-weight: 400; display: inline-block; min-width: 3ch; text-align: right; }
+  @keyframes fade { to { opacity: 1; } }
+</style>
