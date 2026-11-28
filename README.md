@@ -78,11 +78,13 @@ Las opciones `palette`, `join`, `flatten` e `instance` deben ir desactivadas par
 
 Antes de un uso real: cambiar el número de WhatsApp de prueba en `src/config/brand.ts`, ajustar `site` en `astro.config.mjs` y usar un proveedor de teselas con clave (MapTiler, Stadia) en lugar de los servidores públicos de OpenStreetMap.
 
-## Créditos
+## Recursos utilizados
 
-- **Modelo 3D:** "Car Concept" de [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), por Eric Chadwick / DGG — licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modificado (compresión y ajustes de materiales). El crédito también aparece en el pie de página del sitio.
-- **Mapa:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).
-- **Tipografías:** Unbounded, Inter y JetBrains Mono (Google Fonts, SIL OFL).
+| Recurso | Uso en el sitio | Enlace |
+|---|---|---|
+| Car Concept (Eric Chadwick / DGG) | Modelo 3D del auto, comprimido y con materiales ajustados | [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| OpenStreetMap | Mapa de puntos de carga | [openstreetmap.org](https://www.openstreetmap.org/copyright) |
+| Unbounded, Inter, JetBrains Mono | Tipografías | [Google Fonts](https://fonts.google.com/) |
 
 ## Licencia
 
