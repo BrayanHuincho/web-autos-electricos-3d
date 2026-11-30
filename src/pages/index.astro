@@ -10,7 +10,7 @@ const path = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed
 const stops = trip.stops.map((id) => chargers.find((c) => c.id === id)!);
 const stopKm: Record<string, number> = { pch: 32, ica: 300, naz: 450, aba: 870, cus: 1105 };
 ---
-<Base description="ANDES Uno: auto 100 % eléctrico. 620 km de autonomía, 0 a 100 en 4,1 s y carga del 10 al 80 % en 18 minutos. Reserva el tuyo.">
+<Base model description="ANDES Uno: auto 100 % eléctrico. 620 km de autonomía, 0 a 100 en 4,1 s y carga del 10 al 80 % en 18 minutos. Reserva el tuyo.">
   <section class="film" id="film">
     <div class="film__stage">
       <canvas id="car3d" aria-label="ANDES Uno en 3D" role="img"></canvas>

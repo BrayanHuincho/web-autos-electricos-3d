@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { interiors, paints, trims, wheels } from '../config/brand';
 const soles = (n: number) => `S/ ${n.toLocaleString('es-PE')}`;
 ---
-<Base title="Configura tu Uno" description="Configura tu ANDES Uno en 3D: versión, color, aros e interior. Precio y autonomía al instante." footer={false}>
+<Base model title="Configura tu Uno" description="Configura tu ANDES Uno en 3D: versión, color, aros e interior. Precio y autonomía al instante." footer={false}>
   <section class="cfg" id="config">
     <div class="cfg__stage" data-cursor="Girar">
       <canvas id="car3d" aria-label="Tu ANDES Uno en 3D. Arrastra para girarlo." role="img"></canvas>
